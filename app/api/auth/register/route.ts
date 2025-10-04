@@ -41,9 +41,9 @@ export async function POST(request : NextRequest) {
         console.error("Regestration err",error);
         
         return NextResponse.json({
-                error: "Failed to Regester User" } , {
-                    status:400
-                }
-            );
+            error: "Failed to Regester User" } , {
+            status:400
+            }
+        );
     }
 }

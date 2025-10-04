@@ -1,20 +1,9 @@
-import { NextAuthOptions, Session } from "next-auth";
+import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { conntodb } from "./db";
 import bcrypt from "bcryptjs";
 import User from "@/models/User";
 
-
-declare module "next-auth" {
-    interface Session {
-        user: {
-            id?: string;
-            name?: string | null;
-            email?: string | null;
-            image?: string | null;
-        }
-    }
-}
 
 export const authOptions : NextAuthOptions = { 
     providers: [    
@@ -37,12 +26,12 @@ export const authOptions : NextAuthOptions = {
                     throw new Error("No user found with this email");
                 }
 
-                const isVlaid = await bcrypt.compare(
+                const isValid = await bcrypt.compare(
                     credentials.password,
                     user.password
                 )
 
-                if (!isVlaid) {
+                if (!isValid) {
                     throw new Error("Invalid Password");
                 }
 
@@ -64,21 +53,18 @@ export const authOptions : NextAuthOptions = {
             }
             return token;
         },
-        async session({ session, token, user}){
-            if(session.user){
-                session.user.id = token.id = user.id as string ;
-            }
-            return session;
-        }
-    },
-    pages:{
-        signIn: "/lognin",
-        error: "/lognin",
+        async session({ session, token }) {
+            if (session.user) {
+            session.user.id = token.id as string;
+        }   
+        return session;
+    }
     },
     session: {
         strategy: "jwt",
         maxAge: 30 * 24 * 60 * 60,
     },
+    
     secret: process.env.NEXTAUTH_SECRET,
 };
 
